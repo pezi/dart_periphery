@@ -3,7 +3,7 @@
 
 ![alt text](https://raw.githubusercontent.com/pezi/dart_periphery_img/main/header.jpg "Title")
 
-[![pub package](https://img.shields.io/badge/pub-v0.9.21-orange)](https://pub.dartlang.org/packages/dart_periphery)
+[![pub package](https://img.shields.io/pub/v/dart_periphery.svg)](https://pub.dartlang.org/packages/dart_periphery)
 [![Pub Points](https://img.shields.io/pub/points/dart_periphery)](https://pub.dev/packages/dart_periphery/score)
 [![All Contributors](https://img.shields.io/github/contributors/pezi/dart_periphery)](https://github.com/pezi/dart_periphery/graphs/contributors)
 [![BSD License](https://img.shields.io/github/license/pezi/dart_periphery)](https://opensource.org/license/bsd-3-clause)
@@ -594,14 +594,17 @@ the asset directory.
 * [CozIR](https://github.com/pezi/dart_periphery/blob/main/example/serial_cozir.dart): CO₂, temperature and humidity sensor.
 * [Grove Gesture](https://github.com/pezi/dart_periphery/blob/main/example/i2c_gesture_sensor.dart): can recognize 9 basic gestures.
 * [MPU-6050 Six-Axis](https://github.com/pezi/dart_periphery/blob/main/example/i2c_mpu6050.dart): (Gyro + Accelerometer) sensor.
+* [Grove IMU 10DOF / MPU-9250](https://github.com/pezi/dart_periphery/blob/main/example/i2c_imu10dof.dart): nine-axis (Gyro + Accelerometer + Magnetometer) sensor with BMP280 barometer
 * [MCP9808](https://github.com/pezi/dart_periphery/blob/main/example/i2c_mcp9808.dart): high accuracy temperature sensor.
 * [MLX90615](https://github.com/pezi/dart_periphery/blob/main/example/i2c_mlx90615.dart): digital infrared non-contact temperature sensor.
 * [PCF8591](https://github.com/pezi/dart_periphery/blob/main/example/i2c_pcf8591.dart): ADC+DAC combo 
 * [SCD30](https://github.com/pezi/dart_periphery/blob/main/example/i2c_scd30.dart): CO₂, temperature and humidity sensor.
 * [SI1145](https://github.com/pezi/dart_periphery/blob/main/example/i2c_si1145.dart) sunlight sensor: visible & IR light, UV index
 * [TSL2591](https://github.com/pezi/dart_periphery/blob/main/example/i2c_tsl2591.dart) light sensor
+* [TCS34725](https://github.com/pezi/dart_periphery/blob/main/example/i2c_tcs34725.dart) RGB color sensor: color, color temperature and illuminance
 * [DS1307/DS3231](https://github.com/pezi/dart_periphery/blob/main/example/i2c_ds1307.dart) real time clock support
 * [VL53L0X](https://github.com/pezi/dart_periphery/blob/main/example/i2c_vl53l0x.dart) Time-of-Flight sensor 
+* [Grove Ultrasonic Ranger / HC-SR04](https://github.com/pezi/dart_periphery/blob/main/example/gpio_ultrasonic.dart) ultrasonic distance sensor
 * [AT24C128](https://github.com/pezi/dart_periphery/blob/main/example/i2c_at24c128.dart) 256 KB EEPROM
 * Analog [Light sensor](https://github.com/pezi/dart_periphery/blob/main/example/extension_hats/hat_light_sensor_led.dart)
 * [Button](https://github.com/pezi/dart_periphery/blob/main/example/extension_hats/hat_button.dart)
@@ -609,8 +612,22 @@ the asset directory.
 * [Magnetic hall sensor](https://github.com/pezi/dart_periphery/blob/main/example/extension_hats/hat_magnetic_hall.dart)
 * [Vibration sensor](https://github.com/pezi/dart_periphery/blob/main/example/extension_hats/hat_vibration.dart)
 * [PIR motion sensor ](https://github.com/pezi/dart_periphery/blob/main/example/extension_hats/hat_pir_motion.dart)
+* [SHT1x](https://github.com/pezi/dart_periphery/blob/main/example/gpio_sht1x.dart) (SHT10, SHT11, SHT15) temperature and humidity sensor
+* [Grove 125KHz RFID Reader](https://github.com/pezi/dart_periphery/blob/main/example/serial_rfid.dart) (RDM630/RDM6300) for EM4100 tags
+* [Grove Speaker](https://github.com/pezi/dart_periphery/blob/main/example/gpio_speaker.dart) with hardware PWM or GPIO square wave
+* [Grove Relay](https://github.com/pezi/dart_periphery/blob/main/example/relay.dart) with 1, 2 (GPIO, extension hat) or 4 channels (I2C)
+* [DHT11 / DHT22](https://github.com/pezi/dart_periphery/blob/main/example/gpio_dht.dart) temperature and humidity sensor
+* [BMP085 / BMP180](https://github.com/pezi/dart_periphery/blob/main/example/i2c_bmp085.dart) barometer: temperature and pressure
+* [Chirp](https://github.com/pezi/dart_periphery/blob/main/example/i2c_chirp.dart) I2C soil moisture sensor: moisture, temperature and light
+* [ISL29125](https://github.com/pezi/dart_periphery/blob/main/example/i2c_isl29125.dart) RGB light sensor
+* [MMA7660](https://github.com/pezi/dart_periphery/blob/main/example/i2c_mma7660.dart) 3-axis accelerometer ±1.5 g
+* [Grove NFC Tag](https://github.com/pezi/dart_periphery/blob/main/example/i2c_nfc_tag.dart) M24LR64E-R: read NDEF text and URI records
+* [Grove Dust Sensor](https://github.com/pezi/dart_periphery/blob/main/example/gpio_ppd42ns.dart) PPD42NS particle sensor
+* Analog [Capacitive moisture sensor](https://github.com/pezi/dart_periphery/blob/main/example/extension_hats/hat_moisture.dart)
+* [Rotary angle sensor](https://github.com/pezi/dart_periphery/blob/main/example/extension_hats/hat_rotary_angle.dart)
 * [SSD1306](https://github.com/pezi/dart_periphery/blob/main/example/i2c_ssd1306.dart) 128x64 pixel OLED
 * [SSD1306](https://github.com/pezi/dart_periphery/blob/main/example/i2c_ssd1306_java) 128x64 pixel OLED with Java bridge for image generation
+* [TM1637](https://github.com/pezi/dart_periphery/blob/main/example/gpio_tm1637.dart) Grove 4-Digit Display (7-segment)
 * FriendlyElec [NanoHat Hub](https://wiki.friendlyelec.com/wiki/index.php/BakeBit_-_NanoHat_Hub)
 * [Grove Base Hat RaspberryPi](https://www.seeedstudio.com/Grove-Base-Hat-for-Raspberry-Pi.html)
 * [Grove Base Hat RaspberryPi Zero](https://wiki.seeedstudio.com/Grove_Base_Hat_for_Raspberry_Pi_Zero)
@@ -640,13 +657,11 @@ and subsequently to the Flutter UI. This model is used for actuator control, suc
 
 This project is currently still beta and development is ongoing.
 
-## 💧 flutter_sensor_tester 
+## 📷 dart_picam 
+New project: [dart_picam](https://pub.dev/packages/dart_picam) -
+ Raspberry Pi camera for Dart: photos, H.264/MP4 videos, camera information and a live RGBA frame stream (e.g. for flutter-pi) through libcamera and dart:ffi.
+  
 
-This project builds upon the `flutter_pi_sensor_tester` by introducing a client/server architecture, enhancing its functionality for distributed applications.
-
-![alt text](https://raw.githubusercontent.com/pezi/dart_periphery_img/main/client_server.png "Client Server")
-
-Currently in its alpha stage, the project is scheduled for release in March 2025.
 
 ## 📋 Test matrix
 
@@ -677,6 +692,3 @@ c-periphery [test program](https://github.com/vsergeev/c-periphery/blob/master/t
 ## 🙏 Help wanted
 
 * Testing **dart_periphery** on different [SoC platforms](https://www.armbian.com/download/)
-* Documentation review - I am not a native speaker.
-* Code review - this is my first public Dart project. I am a Java developer and probably I tend 
-to solve problems rather in the Java than in the Dart way.

@@ -64,6 +64,20 @@ export 'src/hardware/gesture_sensor.dart'
         Gesture,
         paj7620DefaultI2Caddress;
 export 'src/hardware/mpu6050.dart' show MPU6050, MPU6050exception;
+export 'src/hardware/mpu9250.dart'
+    show
+        MPU9250,
+        MPU9250result,
+        MPU9250vector,
+        MPU9250exception,
+        MPU9250accelRange,
+        MPU9250gyroRange,
+        MPU9250magRate,
+        IMU10DOF,
+        IMU10DOFresult,
+        mpu9250DefaultI2Caddress,
+        mpu9250AlternativeI2Caddress,
+        ak8963I2Caddress;
 export 'src/hardware/pn532/base_protocol.dart';
 export 'src/hardware/pn532/exceptions.dart';
 export 'src/hardware/pn532/i2c_impl.dart';
@@ -118,6 +132,86 @@ export 'src/hardware/tsl2591.dart'
         tsl2591DefaultI2Caddress;
 export 'src/hardware/pcf8591.dart'
     show PCF8591, PCF8591exception, Pin, pcf8591DefaultI2Caddress;
+export 'src/hardware/bmp085.dart'
+    show
+        BMP085,
+        BMP085result,
+        BMP085exception,
+        BMP085calibration,
+        BMP085oversampling,
+        bmp085DefaultI2Caddress,
+        bmp085Id;
+export 'src/hardware/chirp.dart'
+    show Chirp, ChirpResult, ChirpException, chirpDefaultI2Caddress;
+export 'src/hardware/dht.dart' show DHT, DHTmodel, DHTresult, DHTexception;
+export 'src/hardware/isl29125.dart'
+    show
+        ISL29125,
+        ISL29125result,
+        ISL29125exception,
+        ISL29125range,
+        isl29125DefaultI2Caddress,
+        isl29125Id;
+export 'src/hardware/mma7660.dart'
+    show
+        MMA7660,
+        MMA7660result,
+        MMA7660exception,
+        MMA7660sampleRate,
+        mma7660DefaultI2Caddress;
+export 'src/hardware/nfc_tag.dart'
+    show
+        NFCtag,
+        NFCtagContent,
+        NFCtagKind,
+        nfcTagDefaultI2Caddress,
+        nfcTagMemorySize;
+export 'src/hardware/ppd42ns.dart' show PPD42NS, ppd42nsDefaultWindow;
+export 'src/hardware/speaker.dart'
+    show
+        Speaker,
+        SpeakerNote,
+        SpeakerException,
+        speakerMelody,
+        speakerMinFrequency,
+        speakerMaxFrequency;
+export 'src/hardware/sht1x.dart'
+    show SHT1x, SHT1xResult, SHT1xException, sht1xD1at3p3V, sht1xD1at5V;
+export 'src/hardware/rdm630.dart' show RDM630, RDM630parser;
+export 'src/hardware/relay.dart'
+    show
+        Relay,
+        GPIOrelay,
+        HatRelay,
+        GroveI2Crelay,
+        RelayException,
+        groveI2CrelayDefaultI2Caddress;
+export 'src/hardware/tcs34725.dart'
+    show
+        TCS34725,
+        TCS34725result,
+        TCS34725exception,
+        TCS34725gain,
+        TCS34725integrationTime,
+        tcs34725DefaultI2Caddress;
+export 'src/hardware/tm1637.dart'
+    show
+        TM1637,
+        TM1637exception,
+        tm1637Digits,
+        tm1637MaxBrightness,
+        tm1637DefaultBrightness,
+        tm1637SegmentColon,
+        tm1637SegmentDash,
+        tm1637SegmentBlank;
+export 'src/hardware/ultrasonic.dart'
+    show
+        Ultrasonic,
+        UltrasonicException,
+        ultrasonicDefaultSpeedOfSound,
+        ultrasonicDefaultMinRange,
+        ultrasonicDefaultMaxRange,
+        ultrasonicDefaultEchoTimeout;
 
 export 'src/hardware/utils/byte_buffer.dart' show BitOrder;
 export 'src/hardware/utils/uint.dart';

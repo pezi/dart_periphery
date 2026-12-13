@@ -1,3 +1,29 @@
+## 0.9.22
+* Add [Grove Ultrasonic Ranger / HC-SR04](https://github.com/pezi/dart_periphery/blob/main/example/gpio_ultrasonic.dart) ultrasonic distance sensor
+* Add [TM1637](https://github.com/pezi/dart_periphery/blob/main/example/gpio_tm1637.dart) Grove 4-Digit Display (7-segment)
+* Add [TCS34725](https://github.com/pezi/dart_periphery/blob/main/example/i2c_tcs34725.dart) RGB color sensor: color, color temperature and illuminance
+* Add [SHT1x](https://github.com/pezi/dart_periphery/blob/main/example/gpio_sht1x.dart) (SHT10, SHT11, SHT15) temperature and humidity sensor
+* Add [Grove 125KHz RFID Reader](https://github.com/pezi/dart_periphery/blob/main/example/serial_rfid.dart) (RDM630/RDM6300) for EM4100 tags
+* Add [Grove Speaker](https://github.com/pezi/dart_periphery/blob/main/example/gpio_speaker.dart) with hardware PWM or GPIO square wave
+* Add [Grove Relay](https://github.com/pezi/dart_periphery/blob/main/example/relay.dart) with 1, 2 (GPIO, extension hat) or 4 channels (I2C)
+* Add [Rotary angle sensor](https://github.com/pezi/dart_periphery/blob/main/example/extension_hats/hat_rotary_angle.dart)
+* Add [Grove IMU 10DOF / MPU-9250](https://github.com/pezi/dart_periphery/blob/main/example/i2c_imu10dof.dart): nine-axis (Gyro + Accelerometer + Magnetometer) sensor with BMP280 barometer
+* Add [DHT11 / DHT22](https://github.com/pezi/dart_periphery/blob/main/example/gpio_dht.dart) temperature and humidity sensor
+* Add [BMP085 / BMP180](https://github.com/pezi/dart_periphery/blob/main/example/i2c_bmp085.dart) barometer: temperature and pressure
+* Add [Chirp](https://github.com/pezi/dart_periphery/blob/main/example/i2c_chirp.dart) I2C soil moisture sensor: moisture, temperature and light
+* Add [ISL29125](https://github.com/pezi/dart_periphery/blob/main/example/i2c_isl29125.dart) RGB light sensor
+* Add [MMA7660](https://github.com/pezi/dart_periphery/blob/main/example/i2c_mma7660.dart) 3-axis accelerometer ±1.5 g
+* Add [Grove NFC Tag](https://github.com/pezi/dart_periphery/blob/main/example/i2c_nfc_tag.dart) M24LR64E-R: read NDEF text and URI records
+* Add [Grove Dust Sensor](https://github.com/pezi/dart_periphery/blob/main/example/gpio_ppd42ns.dart) PPD42NS particle sensor
+* Add Analog [Capacitive moisture sensor](https://github.com/pezi/dart_periphery/blob/main/example/extension_hats/hat_moisture.dart)
+* Fix BME680 compensation by decoding signed calibration coefficients at their correct widths. Incorrect signs could cause implausibly high pressure readings.
+* Wait for fresh BME680 measurements in `getValues()`, including the configured oversampling and heater time.
+* Fix BME680 heater resistance: the ambient temperature is passed in °C like in the Bosch BME68x SensorAPI.
+* Fix BME680 `airQualityScore`: calculated from the gas resistance in Ohm instead of the raw ADC value, readings without a valid gas measurement or a stable heater are ignored.
+* BME680 example configures the gas heater, which is needed for the gas resistance and the IAQ.
+* BME680 keeps the heater duration of each heater profile, `setProfileDuration()` writes the heater duration to the sensor.
+
+
 ## 0.9.21
 * Fix [#55](https://github.com/pezi/dart_periphery/issues/55): `GPIO.advanced()` / `GPIO.nameAdvanced()` passed a `gpio_config_t` with the pre-2.5.0 layout to c-periphery `2.5.x` (bias ignored, random `inverted`, open failures)
 * Add `GPIOconfig.eventClock` and `GPIOconfig.debounceUs`, `GPIO.getGPIOeventClock()`, `GPIO.setGPIOeventClock()`, `GPIO.getGPIOdebounceUs()` and `GPIO.setGPIOdebounceUs()`
