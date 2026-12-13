@@ -74,7 +74,7 @@ const int sensorReadRetryCounter = 10;
 enum PowerMode { sleep, forced }
 
 int oversampMulti2int(OversamplingMultiplier v) {
-  return int.parse(v.toString().substring(1));
+  return int.parse(v.name.substring(1));
 }
 
 /// [BME680] IIR filter size
@@ -291,8 +291,15 @@ class GasSettings {
   bool heaterEnabled = false;
   // Run gas enable value
   bool gasMeasurementsEnabled = false;
-  // Store duration profile
-  int heaterDuration = 0;
+  // Heater duration in ms of each heater profile (gas_wait_0 - gas_wait_9)
+  final List<int> heaterDurations =
+      List<int>.filled(HeaterProfile.values.length, 0);
+
+  /// Heater duration in ms of the selected [heaterProfile]
+  int get heaterDuration => heaterDurations[heaterProfile.index];
+
+  set heaterDuration(int duration) =>
+      heaterDurations[heaterProfile.index] = duration;
 }
 
 class SensorSettings {
@@ -320,10 +327,19 @@ class BME680result {
   /// % relative humidity
   final double humidity;
 
-  /// Gas resistance in Ohms
+  /// Gas resistance in Ohms. Only meaningful if [isGasMeasurementValid] and
+  /// [isHeaterTempStable] are true, which needs a heater configuration, see
+  /// [BME680.setGasConfig].
   final double gasResistance;
 
-  /// Indoor air quality score index 0-500
+  /// Air quality score 0-100, higher is better: up to 25 for the humidity
+  /// (best at 40%) and up to 75 for the gas resistance compared with the
+  /// average of the last [dataGasBurnIn] readings.
+  ///
+  /// Only gas readings with [isGasMeasurementValid] and [isHeaterTempStable]
+  /// are used: other readings keep the last score, which is 0 before the
+  /// first usable reading. The heater must be configured with
+  /// [BME680.setGasConfig].
   final double airQualityScore;
   // Is the heater temperature stable?
   final bool isHeaterTempStable;
@@ -387,7 +403,7 @@ class BME680 {
   final int i2cAddress;
   int _temperatureFine = 0;
   int _chipId = 0;
-  // ! Ambient temperature in Degree C
+  // ! Ambient temperature in whole Degree C
   int _ambientTemperature = 0;
   // ! Sensor calibration data
   final Calibration _calibration = Calibration();
@@ -585,6 +601,10 @@ class BME680 {
 
     _powerMode = powerMode;
 
+    // Forced mode clears itself on completion. Polling for it here can
+    // hang if the conversion already finished before the first read.
+    if (powerMode == PowerMode.forced) return;
+
     // Wait for the power mode to switch to the requested value
     while (getPowerMode() != powerMode) {
       sleep(Duration(milliseconds: pollPeriodMilliseconds));
@@ -605,28 +625,29 @@ class BME680 {
   }
 
   void _getCalibrationData() {
-    // Read the raw calibration data
-    var calibrationData = _readCalibrationData();
+    // I2C returns unsigned bytes. Decode each coefficient at its own
+    // signed width, as in Bosch BME68x SensorAPI get_calib_data().
+    final calibrationData = _readCalibrationData();
 
     // Temperature related coefficients
     _calibration.temperature[0] = _bytesToWord(
         calibrationData[t1MSBregister], calibrationData[t1LSBregister], false);
     _calibration.temperature[1] = _bytesToWord(
         calibrationData[t2MSBregister], calibrationData[t2LSBregister], true);
-    _calibration.temperature[2] = calibrationData[t3Register];
+    _calibration.temperature[2] = calibrationData[t3Register].toSigned(8);
 
     // Pressure related coefficients
     _calibration.pressure[0] = _bytesToWord(
         calibrationData[p1MSBregister], calibrationData[p1LSBregister], false);
     _calibration.pressure[1] = _bytesToWord(
         calibrationData[p2MSBregister], calibrationData[p2LSBregister], true);
-    _calibration.pressure[2] = calibrationData[p3Register];
+    _calibration.pressure[2] = calibrationData[p3Register].toSigned(8);
     _calibration.pressure[3] = _bytesToWord(
         calibrationData[p4MSBregister], calibrationData[p4LSBregister], true);
     _calibration.pressure[4] = _bytesToWord(
         calibrationData[p5MSBregister], calibrationData[p5LSBregister], true);
-    _calibration.pressure[5] = calibrationData[p6Register];
-    _calibration.pressure[6] = calibrationData[p7Register];
+    _calibration.pressure[5] = calibrationData[p6Register].toSigned(8);
+    _calibration.pressure[6] = calibrationData[p7Register].toSigned(8);
     _calibration.pressure[7] = _bytesToWord(
         calibrationData[p8MSBregister], calibrationData[p8LSBregister], true);
     _calibration.pressure[8] = _bytesToWord(
@@ -643,17 +664,17 @@ class BME680 {
             ((calibrationData[h2LSBregister] & 0xff) >>
                 humidityRegisterShiftValue)) &
         0xffff;
-    _calibration.humidity[2] = calibrationData[h3Register];
-    _calibration.humidity[3] = calibrationData[h4Register];
-    _calibration.humidity[4] = calibrationData[h5Register];
+    _calibration.humidity[2] = calibrationData[h3Register].toSigned(8);
+    _calibration.humidity[3] = calibrationData[h4Register].toSigned(8);
+    _calibration.humidity[4] = calibrationData[h5Register].toSigned(8);
     _calibration.humidity[5] = calibrationData[h6Register] & 0xFF;
-    _calibration.humidity[6] = calibrationData[h7Register];
+    _calibration.humidity[6] = calibrationData[h7Register].toSigned(8);
 
     // Gas heater related coefficients
-    _calibration.gasHeater[0] = calibrationData[gh1Register];
+    _calibration.gasHeater[0] = calibrationData[gh1Register].toSigned(8);
     _calibration.gasHeater[1] = _bytesToWord(
         calibrationData[gh2MSBregister], calibrationData[gh2LSBregister], true);
-    _calibration.gasHeater[2] = calibrationData[gh3Register];
+    _calibration.gasHeater[2] = calibrationData[gh3Register].toSigned(8);
 
     // Other coefficients
     // Read other heater calibration data
@@ -666,13 +687,14 @@ class BME680 {
     // register address 0x00
     // (signed, value from -128 to 127)
     _calibration.resistanceHeaterValue =
-        i2c.readByteReg(i2cAddress, resistanceHeatValueAddress);
+        i2c.readByteReg(i2cAddress, resistanceHeatValueAddress).toSigned(8);
 
     // Range switching error from register address 0x04 <7:4> (signed 4 bit)
     _calibration.rangeSwitchingError =
-        (i2c.readByteReg(i2cAddress, rangeSwitchingErrorAddress) &
-                rangeSwitchingErrorMask) >>
-            4;
+        ((i2c.readByteReg(i2cAddress, rangeSwitchingErrorAddress) &
+                    rangeSwitchingErrorMask) >>
+                4)
+            .toSigned(4);
   }
 
   // Read calibration array
@@ -686,10 +708,8 @@ class BME680 {
   }
 
   int _bytesToWord(final int msb, final int lsb, final bool isSigned) {
-    if (isSigned) {
-      return (msb << 8) | (lsb & 0xff); // keep the sign of msb but not of lsb
-    }
-    return ((msb & 0xff) << 8) | (lsb & 0xff);
+    final word = ((msb & 0xff) << 8) | (lsb & 0xff);
+    return isSigned ? word.toSigned(16) : word;
   }
 
   int _sumQueueValues(ListQueue<int> queue) {
@@ -705,14 +725,15 @@ class BME680 {
   /// data.
   BME680result getValues() {
     setPowerMode(PowerMode.forced);
+    // Allow time for oversampling and any configured gas heater delay
+    // before applying the bounded retry limit.
+    sleep(Duration(milliseconds: getProfileDuration()));
     var retries = sensorReadRetryCounter;
     do {
       var buffer = i2c.readBytesReg(i2cAddress, field0Address, fieldLength);
 
-      // Set to 1 during measurements, goes to 0 when measurements are completed
-      var newData = (buffer[0] & newDataMask) == 0 ? true : false;
-
-      if (newData) {
+      // new_data_0 is set when the field contains a fresh conversion.
+      if ((buffer[0] & newDataMask) != 0) {
         _gasMeasurementIndex = buffer[0] & gasIndexMask;
         _measureIndex = buffer[1];
 
@@ -733,14 +754,20 @@ class BME680 {
 
         var temperature = _calculateTemperature(adcTemp);
         _temperature = temperature / 100.0;
-        // Save for heater calculations
-        _ambientTemperature = temperature;
+        // Save for heater calculations: whole degree C like amb_temp in the
+        // Bosch BME68x SensorAPI calc_res_heat()
+        _ambientTemperature = (temperature / 100).round();
         _pressure = _calculatePressure(adcPres) / 100.0;
         _humidity = _calculateHumidity(adcHum) / 1000.0;
         _gasResistance =
             _calculateGasResistance(adcGasResistance, gasRange).toDouble();
-        _airQualityScore =
-            _calculateAirQuality(adcGasResistance, _humidity.toInt());
+        // The score compares gas resistances in Ohm, not raw ADC counts,
+        // which fall while the resistance rises and jump with the gas range.
+        // A reading without a stable heater says nothing about the air.
+        if (_gasMeasurementValid && _heaterTempStable) {
+          _airQualityScore =
+              _calculateAirQuality(_gasResistance.toInt(), _humidity.toInt());
+        }
 
         return BME680result(
             _temperature,
@@ -952,8 +979,10 @@ class BME680 {
           _calculateHeaterResistance(
               heaterTemperature, _ambientTemperature, _calibration));
       // uint16_t heatr_dur;
+      final duration = heaterDuration.clamp(0, maxHeaterDuration);
       i2c.writeByteReg(i2cAddress, gasWait0Address + profile.index,
-          _calculateGasHeaterDuration(heaterDuration));
+          _calculateGasHeaterDuration(duration));
+      _gasSettings.heaterDurations[profile.index] = duration;
 
       // Bosch code only uses profile 0
       // dev->gas_sett.nb_conv = 0;
@@ -1022,47 +1051,47 @@ class BME680 {
     return durval;
   }
 
-  /// Sets the profile [duration] of the sensor.
+  /// Sets the total measurement [duration] in ms of the selected heater
+  /// profile.
+  ///
+  /// The time left after the temperature, pressure and humidity conversion
+  /// is used as heater duration and written to the sensor.
   void setProfileDuration(int duration) {
-    var cycles = oversampMulti2int(_sensorSettings.oversamplingTemperature);
-    cycles += oversampMulti2int(_sensorSettings.oversamplingPressure);
-    cycles += oversampMulti2int(_sensorSettings.oversamplingHumidity);
-
-    /// TPH measurement duration calculated in microseconds [us]
-    var tphDuration = cycles * 1963;
-    tphDuration += (477 * 4); // TPH switching duration
-    tphDuration += (477 * 5); // Gas measurement duration
-    tphDuration += 500; // Get it to the closest whole number
-    tphDuration ~/= 1000; // Convert to millisecond [ms]
-
-    tphDuration += 1; // Wake up duration of 1ms
-
-    // The remaining time should be used for heating
-    _gasSettings.heaterDuration = duration - tphDuration;
+    final heaterDuration =
+        (duration - _getTphDuration()).clamp(0, maxHeaterDuration);
+    i2c.writeByteReg(
+        i2cAddress,
+        gasWait0Address + _gasSettings.heaterProfile.index,
+        _calculateGasHeaterDuration(heaterDuration));
+    _gasSettings.heaterDuration = heaterDuration;
   }
 
-  /// Returns the total measurement duration im ms.
+  /// Returns the total measurement duration in ms for the selected heater
+  /// profile.
   int getProfileDuration() {
+    var duration = _getTphDuration();
+
+    // Get the gas duration only when gas measurements are enabled
+    if (_gasSettings.gasMeasurementsEnabled) {
+      // The remaining time is used for heating
+      duration += _gasSettings.heaterDuration;
+    }
+    return duration;
+  }
+
+  // Temperature, pressure and humidity measurement duration in ms
+  int _getTphDuration() {
     var cycles = oversampMulti2int(_sensorSettings.oversamplingTemperature);
     cycles += oversampMulti2int(_sensorSettings.oversamplingPressure);
     cycles += oversampMulti2int(_sensorSettings.oversamplingHumidity);
 
-    /// Temperature, pressure and humidity measurement duration calculated in
-    /// microseconds [us]
+    // Measurement duration calculated in microseconds [us]
     var duration = cycles * 1963;
-    duration +=
-        (477 * 4); // Temperature, pressure and humidity switching duration
+    duration += (477 * 4); // TPH switching duration
     duration += (477 * 5); // Gas measurement duration
     duration += 500; // Get it to the closest whole number
     duration ~/= 1000; // Convert to millisecond [ms]
 
-    duration += 1; // Wake up duration of 1ms
-
-    // Get the gas duration only when gas measurements are enabled
-    if (_gasSettings.gasMeasurementsEnabled) {
-      // The remaining time should be used for heating
-      duration += _gasSettings.heaterDuration;
-    }
-    return duration;
+    return duration + 1; // Wake up duration of 1ms
   }
 }
