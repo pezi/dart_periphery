@@ -21,13 +21,22 @@ void main() {
     print("BME680 sensor");
 
     var bme680 = BME680(i2c);
+    // The gas sensor needs a heated hot plate: 320°C for 150 ms before each
+    // measurement. Without this configuration the gas resistance and the
+    // IAQ are not usable. The heater warms the sensor slightly.
+    bme680.setGasConfig(HeaterProfile.profile0, 320, 150);
     while (true) {
       var result = bme680.getValues();
       bme680.getHumidityOversample();
       print('Temperature: ${result.temperature}');
       print('Humidity: ${result.humidity}');
       print('Pressure: ${result.pressure}');
-      print('IAQ: ${result.airQualityScore}');
+      if (result.isGasMeasurementValid && result.isHeaterTempStable) {
+        print('Gas resistance: ${result.gasResistance} Ohm');
+        print('IAQ: ${result.airQualityScore}');
+      } else {
+        print('Gas resistance: heater not stable yet');
+      }
       sleep(Duration(milliseconds: 1000));
     }
   } finally {
